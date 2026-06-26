@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pengolahan Nilai - SD Nguwet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col antialiased relative overflow-x-hidden">
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+    <div id="login-screen" class="flex-grow flex items-center justify-center p-4 relative z-10 transition-all duration-500">
+        <div class="glass-panel w-full max-w-md p-8 rounded-3xl shadow-2xl relative overflow-hidden">
+            <div class="absolute -right-10 -top-10 w-32 h-32 bg-indigo-500/20 rounded-full blur-2xl"></div>
+            <div class="absolute -left-10 -bottom-10 w-32 h-32 bg-purple-500/20 rounded-full blur-2xl"></div>
+
+            <div class="relative z-10 text-center space-y-6">
+                <div class="inline-flex bg-gradient-to-tr from-indigo-500 to-purple-500 p-4 rounded-2xl text-white shadow-lg shadow-indigo-500/20">
+                    <i class="fa-solid fa-graduation-cap text-3xl"></i>
+                </div>
+                
+                <div>
+                    <span class="text-xs font-bold text-indigo-400 tracking-wider uppercase">Portal Academic</span>
+                    <h2 class="text-2xl font-extrabold text-white mt-1">SD NGUWET</h2>
+                    <p class="text-xs text-slate-400 mt-1">Silakan masuk menggunakan akun guru Anda</p>
+                </div>
+
+                <div id="login-error-box" class="hidden bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs py-3 px-4 rounded-xl flex items-center gap-2 text-left">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span id="login-error-text">NIP atau Password salah.</span>
+                </div>
+
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4 text-left">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Username / NIP</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
+                                <i class="fa-solid fa-user-tie"></i>
+                            </span>
+                            <input type="text" id="username" required
+                                class="w-full pl-10 pr-4 py-3 glass-input rounded-xl text-sm focus:outline-none transition-all placeholder:text-slate-600"
+                                placeholder="guru_nguwet" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Password</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
+                            <input type="password" id="password" required
+                                class="w-full pl-10 pr-4 py-3 glass-input rounded-xl text-sm focus:outline-none transition-all placeholder:text-slate-600"
+                                placeholder="••••••••" />
+                        </div>
+                    </div>
+
+                    <button type="submit" 
+                        class="w-full py-3.5 px-4 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold text-sm rounded-xl transition duration-300 shadow-lg shadow-indigo-500/10 hover:shadow-indigo-600/20 active:scale-[0.98]">
+                        Masuk Sekarang <i class="fa-solid fa-arrow-right-to-bracket ml-1.5"></i>
+                    </button>
+                </form>
+
+                <div class="relative flex py-2 items-center">
+                    <div class="flex-grow border-t border-slate-700/50"></div>
+                    <span class="flex-shrink mx-4 text-xs font-semibold text-slate-500">Bantuan Akses</span>
+                    <div class="flex-grow border-t border-slate-700/50"></div>
+                </div>
+
+                <div class="space-y-2">
+                    <button onclick="fillDemoCredentials()" 
+                        class="w-full py-2 px-4 bg-slate-800/80 hover:bg-slate-800 border border-slate-700/50 text-indigo-300 hover:text-indigo-200 text-xs font-semibold rounded-xl transition duration-200 flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-user-shield"></i> Isi Akun Demo Guru
+                    </button>
+                    <p class="text-[10px] text-slate-500 leading-relaxed">
+                        Demo Akun &mdash; User: <span class="font-mono text-slate-400">guru_nguwet</span> | Pass: <span class="font-mono text-slate-400">123</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboard-screen" class="hidden flex-grow flex flex-col transition-all duration-500">
+        
+        <header class="glass-panel sticky top-0 z-40 border-b border-white/5 shadow-md">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-20">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-gradient-to-tr from-indigo-500 to-purple-500 p-2.5 rounded-xl text-white shadow-md">
+                            <i class="fa-solid fa-graduation-cap text-xl"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold text-indigo-400 tracking-wider uppercase">Portal Akademik</span>
+                            <h1 class="text-base font-extrabold text-white tracking-tight flex items-center gap-1.5">
+                                SD NGUWET <span class="text-[10px] bg-indigo-500/10 text-indigo-300 px-2 py-0.5 rounded-full font-medium">Kec. Kranggan</span>
+                            </h1>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-2.5 bg-slate-800/50 pl-3 pr-2 py-1.5 rounded-xl border border-white/5">
+                            <div class="text-right">
+                                <p class="text-xs font-bold text-slate-200">Drs. Agus Santoso</p>
+                                <p class="text-[9px] text-slate-400">Guru Kelas V</p>
+                            </div>
+                            <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-300 flex items-center justify-center font-bold text-sm border border-indigo-500/20">
+                                AS
+                            </div>
+                        </div>
+                        <button onclick="handleLogout()" 
+                            class="p-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-xl transition duration-200 border border-rose-500/10 hover:border-rose-500/20"
+                            title="Keluar dari Portal">
+                            <i class="fa-solid fa-power-off"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-8">
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="glass-panel rounded-3xl p-6 shadow-sm flex items-center justify-between relative overflow-hidden group">
+                    <div class="absolute right-0 top-0 w-24 h-24 bg-indigo-500/5 rounded-full translate-x-8 -translate-y-8 group-hover:scale-110 transition-transform duration-300"></div>
+                    <div class="relative z-10">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Rata-rata Kelas</span>
+                        <h3 id="stat-avg" class="text-3xl font-extrabold text-white mt-1">0.00</h3>
+                        <span id="stat-avg-badge" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-slate-800 text-slate-400 mt-3 transition-all duration-300">
+                            <i class="fa-solid fa-info-circle"></i> Sila Isi Data
+                        </span>
+                    </div>
+                    <div class="bg-indigo-500/10 text-indigo-400 p-4 rounded-2xl relative z-10 border border-indigo-500/10">
+                        <i class="fa-solid fa-calculator text-2xl"></i>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-3xl p-6 shadow-sm flex items-center justify-between relative overflow-hidden group">
+                    <div class="absolute right-0 top-0 w-24 h-24 bg-emerald-500/5 rounded-full translate-x-8 -translate-y-8 group-hover:scale-110 transition-transform duration-300"></div>
+                    <div class="relative z-10">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Nilai Tertinggi</span>
+                        <h3 id="stat-max" class="text-3xl font-extrabold text-emerald-400 mt-1">0</h3>
+                        <p id="stat-max-student" class="text-xs text-slate-400 mt-3 font-medium truncate max-w-[140px]">-</p>
+                    </div>
+                    <div class="bg-emerald-500/10 text-emerald-400 p-4 rounded-2xl relative z-10 border border-emerald-500/10">
+                        <i class="fa-solid fa-arrow-trend-up text-2xl"></i>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-3xl p-6 shadow-sm flex items-center justify-between relative overflow-hidden group">
+                    <div class="absolute right-0 top-0 w-24 h-24 bg-rose-500/5 rounded-full translate-x-8 -translate-y-8 group-hover:scale-110 transition-transform duration-300"></div>
+                    <div class="relative z-10">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Nilai Terendah</span>
+                        <h3 id="stat-min" class="text-3xl font-extrabold text-rose-400 mt-1">0</h3>
+                        <p id="stat-min-student" class="text-xs text-slate-400 mt-3 font-medium truncate max-w-[140px]">-</p>
+                    </div>
+                    <div class="bg-rose-500/10 text-rose-400 p-4 rounded-2xl relative z-10 border border-rose-500/10">
+                        <i class="fa-solid fa-arrow-trend-down text-2xl"></i>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-3xl p-6 shadow-sm flex items-center justify-between relative overflow-hidden group">
+                    <div class="absolute right-0 top-0 w-24 h-24 bg-purple-500/5 rounded-full translate-x-8 -translate-y-8 group-hover:scale-110 transition-transform duration-300"></div>
+                    <div class="relative z-10">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Ketuntasan Klasikal</span>
+                        <h3 id="stat-pass" class="text-3xl font-extrabold text-purple-400 mt-1">0%</h3>
+                        <p id="stat-pass-count" class="text-xs text-slate-400 mt-3 font-medium">0 dari 30 siswa</p>
+                    </div>
+                    <div class="bg-purple-500/10 text-purple-400 p-4 rounded-2xl relative z-10 border border-purple-500/10">
+                        <i class="fa-solid fa-chart-pie text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 animate-fade-in">
+                
+                <div class="lg:col-span-5 space-y-6">
+                    
+                    <div class="glass-panel rounded-3xl p-6 shadow-sm space-y-5">
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-indigo-400"></i>
+                            <span>Menu Aksi Cepat</span>
+                        </h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Gunakan tombol cepat di bawah untuk melakukan simulasi pengisian data secara otomatis atau menyetel ulang formulir pengolahan.
+                        </p>
+                        
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="generateRandomData()" class="flex flex-col items-center justify-center p-4 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 rounded-2xl transition-all duration-200 border border-indigo-500/20 group text-center">
+                                <i class="fa-solid fa-dice text-2xl mb-2 group-hover:rotate-12 transition-transform text-indigo-400"></i>
+                                <span class="text-xs font-bold">Acak Nilai</span>
+                            </button>
+                            <button onclick="resetAllData()" class="flex flex-col items-center justify-center p-4 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 rounded-2xl transition-all duration-200 border border-rose-500/20 group text-center">
+                                <i class="fa-solid fa-rotate-left text-2xl mb-2 group-hover:-rotate-45 transition-transform text-rose-400"></i>
+                                <span class="text-xs font-bold">Reset Data</span>
+                            </button>
+                        </div>
+
+                        <div class="pt-2">
+                            <button onclick="setAllToPerfect()" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs rounded-xl transition duration-200 flex items-center justify-center gap-2 shadow-md shadow-indigo-600/10">
+                                <i class="fa-solid fa-star text-amber-300"></i> Set Semua Nilai ke 80
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-3xl p-6 shadow-sm">
+                        <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-simple text-indigo-400"></i>
+                            <span>Distribusi Nilai Siswa</span>
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-xs font-medium mb-1.5">
+                                    <span class="text-emerald-400 flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Sangat Baik (80 - 100)
+                                    </span>
+                                    <span id="dist-a-text" class="font-bold text-slate-300">0 Siswa</span>
+                                </div>
+                                <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden border border-white/5">
+                                    <div id="dist-a-bar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-xs font-medium mb-1.5">
+                                    <span class="text-indigo-400 flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-indigo-400"></span> Cukup/Lulus (70 - 79)
+                                    </span>
+                                    <span id="dist-b-text" class="font-bold text-slate-300">0 Siswa</span>
+                                </div>
+                                <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden border border-white/5">
+                                    <div id="dist-b-bar" class="bg-gradient-to-r from-indigo-500 to-blue-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-xs font-medium mb-1.5">
+                                    <span class="text-rose-400 flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-rose-400"></span> Perlu Bimbingan (&lt; 70)
+                                    </span>
+                                    <span id="dist-c-text" class="font-bold text-slate-300">0 Siswa</span>
+                                </div>
+                                <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden border border-white/5">
+                                    <div id="dist-c-bar" class="bg-gradient-to-r from-rose-500 to-pink-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 p-4 bg-slate-800/40 rounded-2xl border border-white/5 flex items-start gap-3">
+                            <i class="fa-solid fa-circle-exclamation text-indigo-400 mt-0.5"></i>
+                            <div class="text-[11px] text-slate-400 leading-relaxed">
+                                <span class="font-bold text-slate-300">Catatan KKM SD Nguwet:</span> Batas nilai tuntas minimal adalah <span class="font-bold text-indigo-400">70</span>. Siswa dengan nilai di bawah 70 wajib mengikuti program bimbingan/remedial.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="glass-panel rounded-3xl shadow-sm overflow-hidden flex flex-col h-[600px]">
+                        
+                        <div class="p-6 border-b border-white/5 bg-slate-800/20 space-y-4">
+                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                                <div>
+                                    <h3 class="text-base font-bold text-white">Daftar Nilai Siswa (N = 30)</h3>
+                                    <p class="text-[11px] text-slate-400">Nilai dapat diubah dan diedit secara langsung.</p>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
+                                    Sistem Tersimpan Otomatis
+                                </span>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row gap-3">
+                                <div class="relative flex-grow">
+                                    <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-500">
+                                        <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                                    </span>
+                                    <input type="text" id="search-student" oninput="filterStudents()" 
+                                        class="w-full pl-9 pr-4 py-2.5 glass-input rounded-xl text-xs focus:outline-none placeholder:text-slate-500"
+                                        placeholder="Cari nama siswa..." />
+                                </div>
+
+                                <div class="flex bg-slate-900/50 p-1 rounded-xl shrink-0 border border-white/5">
+                                    <button onclick="setFilter('all')" id="filter-all" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white">Semua</button>
+                                    <button onclick="setFilter('pass')" id="filter-pass" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">Lulus</button>
+                                    <button onclick="setFilter('remedial')" id="filter-remedial" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">Remedial</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-6 overflow-y-auto custom-scrollbar flex-grow space-y-3" id="students-list-container">
+                            </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+        <footer class="bg-slate-950/40 text-slate-500 py-6 border-t border-white/5 text-center text-xs mt-12">
+            <div class="max-w-7xl mx-auto px-4 space-y-1">
+                <p class="font-semibold text-slate-400">© 2026 Portal Akademik SD NGUWET</p>
+                <p class="text-slate-600">Sistem Pengolahan Berbasis Tatasusunan Tunggal - Kranggan, Temanggung</p>
+            </div>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
